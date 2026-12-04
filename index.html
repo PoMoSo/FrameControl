@@ -268,6 +268,15 @@ textarea.input{resize:vertical;min-height:90px;line-height:1.5}
 .add-tab{display:flex;gap:8px;flex-wrap:wrap}
 .add-tab .input{flex:1;min-width:140px;width:auto}
 .add-tab select.input{flex:0 0 auto;width:auto}
+.sync-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sync-tips{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.sync-tips li{margin-bottom:4px}
+.sync-tips strong{color:var(--ink)}
+.parts{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:3px}
+.parts li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13.5px}
+.parts li:last-child{border-bottom:0}
+.parts li span{white-space:nowrap}
+label.btn{cursor:pointer}
 .code{font-family:var(--f-mono);font-size:12px;word-break:break-all;min-height:96px}
 .sync-steps{margin:0;padding-left:20px;font-size:14px;color:var(--muted)}
 .sync-steps li{margin-bottom:3px}
@@ -1860,7 +1869,7 @@ function guideSections(){
   ['Undo',`<p>After a check-off, a logged night or mood, a workout edit or a deletion, the message at the bottom has an <strong>Undo</strong> button for about six seconds. It puts everything back exactly as it was.</p>`],
   ['Stoic lines',`<p>A line from Marcus Aurelius, Seneca or Epictetus appears on Today. It changes each day and works offline, because the lines are stored in the app. <strong>Another</strong> shows a different line, and <strong>Remove this line</strong> stops it from coming back.</p>
    <p>In <strong>Settings → Stoic lines</strong> you can add your own lines, restore removed ones or hide the card. The built-in lines follow public-domain translations, some lightly shortened.</p>`],
-  ['Your data and moving it between devices',`<p>Everything is stored only in the browser on the device you're using. Nothing is sent anywhere. To move your data to another device, copy the code in <strong>Settings → Sync between devices</strong> on the device with your latest changes, send it to yourself, and paste it under <strong>Load a code</strong> on the other device. Loading a code replaces everything on that device, and the app warns you if the code is older.</p>
+  ['Your data and moving it between devices',`<p>Everything is stored only in the browser on the device you're using. Nothing is sent anywhere. To move your data to another device, open <strong>Settings → Sync between devices</strong> on the device with your latest changes and send the code to yourself: <strong>Share…</strong> to Notes or AirDrop, <strong>Save backup file</strong>, or <strong>Copy code</strong>. If your messaging app splits long texts, use <strong>Copy in parts</strong> and send each part separately. On the other device, paste the code (or all the parts, in any order) under <strong>Load a code</strong>, or tap <strong>Load from file</strong>. Spaces, line breaks and stray characters are ignored. Every code carries a checksum, so if anything goes missing or changes on the way, the app tells you exactly what happened and which part to send again. Loading a code replaces everything on that device, and the app warns you if the code is older.</p>
    <p>Copy your code now and then as a backup. If a phone is lost or its browser data is cleared, only the code can bring your data back.</p>`],
   ['Appearance',`<p><strong>Settings → Appearance</strong> switches between Dark (the default), Light and Match device.</p>`]
   ];
@@ -2506,12 +2515,17 @@ function viewSettings(){
 
   <section class="set-sec"><h3>Sync between devices</h3>
    <p>Your data stays on this device. To move it, copy the sync code here and load it on the other device. Loading a code replaces everything on that device, so always copy from the device with the newest changes.</p>
-   <ol class="sync-steps"><li>On the device with your latest changes, tap <strong>Copy code</strong>.</li><li>Send it to yourself (notes app, message, email).</li><li>On the other device, paste it under <strong>Load a code</strong> and tap <strong>Check code</strong>.</li></ol>
-   <div class="field"><span>This device's code <span class="muted" style="font-weight:400">· last change ${esc(upd.toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></span>
+   <ol class="sync-steps"><li>On the device with your latest changes, send the code to yourself in one of the ways below.</li><li>On the other device, paste it under <strong>Load a code</strong> (or tap <strong>Load from file</strong>) and tap <strong>Check code</strong>.</li></ol>
+   <div class="field"><span>This device's code <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· <span id="codeLen">…</span> · last change ${esc(upd.toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></span>
      <textarea class="input code" id="exportCode" readonly aria-label="Sync code for this device">Preparing code…</textarea></div>
-   <div><button class="btn primary" data-a="copy-code">${ICON.copy}Copy code</button></div>
-   <div class="field" style="margin-top:6px"><span>Load a code</span><textarea class="input code" id="importCode" placeholder="Paste a code that starts with WL2. or WL1." aria-label="Paste a sync code"></textarea></div>
-   <div><button class="btn" data-a="check-code">Check code</button></div>
+   <div class="sync-acts"><button class="btn primary" data-a="copy-code">${ICON.copy}Copy code</button><button class="btn" data-a="share-code">Share…</button><button class="btn" data-a="save-file">Save backup file</button><button class="btn" data-a="parts-toggle" aria-expanded="${partsOpen}">${partsOpen?'Hide parts':'Copy in parts'}</button></div>
+   <ul class="sync-tips">
+     <li><strong>Best between iPhone and Mac:</strong> tap <strong>Share…</strong> and pick <strong>Notes</strong> or <strong>AirDrop</strong>, or save a backup file and AirDrop it. Nothing gets cut.</li>
+     <li><strong>If your messaging app splits long texts:</strong> use <strong>Copy in parts</strong> and send each part separately.</li>
+     <li>Saving files and sharing work in the installed app. Copy works everywhere.</li></ul>
+   <div id="parts">${partsHtml()}</div>
+   <div class="field" style="margin-top:6px"><span>Load a code</span><textarea class="input code" id="importCode" placeholder="Paste the whole code, or all its parts in any order. Spaces and line breaks don't matter." aria-label="Paste a sync code"></textarea></div>
+   <div class="sync-acts"><button class="btn" data-a="check-code">Check code</button><label class="btn">Load from file<input type="file" id="loadFile" data-loadfile="1" accept=".txt,text/plain" hidden></label></div>
    <div id="importPreview">${importPreviewHtml()}</div>
   </section>
 
@@ -2551,34 +2565,104 @@ function importPreviewHtml(){
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="import-yes">Replace data on this device</button><button class="btn" data-a="import-no">Cancel</button></div></div>`;
 }
 
-/* ---------- sync codes ---------- */
+/* ---------- sync codes ----------
+   Format: FC1.<length>.<checksum>.<base64 of gzipped data>. Length and checksum let the app say exactly what went wrong.
+   Parts: "FC1 2/3 <checksum> <piece>" so a long code can travel as several messages, pasted in any order.
+   Older WL2./WL1. codes still load. */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(str){let c=0xFFFFFFFF;for(let i=0;i<str.length;i++)c=CRC_T[(c^str.charCodeAt(i))&0xFF]^(c>>>8);return ((c^0xFFFFFFFF)>>>0).toString(16).padStart(8,'0');}
 function b64(bytes){let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin);}
+const PART_LEN=900;
 async function encode(obj){
-  let bytes=new TextEncoder().encode(JSON.stringify(obj)),prefix='WL1.';
+  const json=JSON.stringify(obj);
   if(typeof CompressionStream!=='undefined'){
-    try{const st=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));bytes=new Uint8Array(await new Response(st).arrayBuffer());prefix='WL2.';}catch(e){bytes=new TextEncoder().encode(JSON.stringify(obj));}
+    try{const st=new Blob([new TextEncoder().encode(json)]).stream().pipeThrough(new CompressionStream('gzip'));const body=b64(new Uint8Array(await new Response(st).arrayBuffer()));
+      return `FC1.${body.length}.${crc32(body)}.${body}`;}catch(e){}
   }
-  return prefix+b64(bytes);
+  return 'WL1.'+b64(new TextEncoder().encode(json));
 }
-async function decode(code){
-  code=String(code).replace(/\s+/g,'');
-  const m=/^WL([12])\.([A-Za-z0-9+/=]+)$/.exec(code);
-  if(!m)throw new Error('This isn\'t a Frame Control code. A code starts with WL2. or WL1.');
+function codeParts(code){
+  const m=/^FC1\.\d+\.[0-9a-f]{8}\.(.+)$/.exec(code||'');if(!m)return null;
+  const body=m[1],n=Math.ceil(body.length/PART_LEN),out=[];
+  for(let i=0;i<n;i++){const piece=body.slice(i*PART_LEN,(i+1)*PART_LEN);out.push(`FC1 ${i+1}/${n} ${crc32(piece).slice(0,6)} ${piece}`);}
+  return out;
+}
+const cleanB64=s=>String(s).replace(/[^A-Za-z0-9+/=]/g,'');
+/* Rebuild a code from pasted text that may contain extra words between pieces (names, times, "here you go").
+   Long runs are always code; short words are tried both with and without, and the checksum decides. */
+function pickCode(raw,crc,crcLen,want){
+  const toks=String(raw).split(/\s+/).map(cleanB64).filter(Boolean);
+  const shortIdx=toks.map((t,i)=>t.length<40?i:-1).filter(i=>i>=0).slice(-14);
+  const fixedLen=toks.reduce((a,t,i)=>a+(shortIdx.includes(i)?0:t.length),0);
+  const N=1<<shortIdx.length;
+  for(let k=N-1;k>=0;k--){
+    let len=fixedLen;shortIdx.forEach((ti,b)=>{if(k&(1<<b))len+=toks[ti].length;});
+    if(want!=null&&len<want)continue;
+    let str='';toks.forEach((t,i)=>{const b=shortIdx.indexOf(i);if(b<0||(k&(1<<b)))str+=t;});
+    if(want!=null)str=str.slice(0,want);
+    if(crc32(str).slice(0,crcLen)===crc)return str;
+  }
+  return null;
+}
+async function unpack(body,gz){
   let bytes;
-  try{const bin=atob(m[2]);bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));}catch(e){throw new Error('The code is cut off. Copy the whole code again on the other device.');}
-  if(m[1]==='2'){
+  try{const bin=atob(body);bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));}catch(e){throw new Error('Some characters in the code were changed on the way. Copy it again, or use Save backup file instead.');}
+  if(gz){
     if(typeof DecompressionStream==='undefined')throw new Error('This browser can\'t read this code. Update the browser and try again.');
-    try{const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));bytes=new Uint8Array(await new Response(st).arrayBuffer());}catch(e){throw new Error('The code is cut off. Copy the whole code again on the other device.');}
+    try{const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));bytes=new Uint8Array(await new Response(st).arrayBuffer());}catch(e){throw new Error('The code is incomplete. Part of it got lost on the way. Copy it again, or use Copy in parts.');}
   }
   let data;try{data=JSON.parse(new TextDecoder().decode(bytes));}catch(e){throw new Error('The code is damaged. Copy it again on the other device.');}
   if(!data||!Array.isArray(data.tabs)||!Array.isArray(data.goals))throw new Error('The code is missing your tabs or goals. Copy it again on the other device.');
   return data;
 }
+async function decode(text){
+  text=String(text||'').replace(/[​-‍⁠﻿­]/g,'');
+  /* 1. pasted in parts */
+  const re=/FC1\s+(\d+)\s*\/\s*(\d+)\s+([0-9a-fA-F]{6})\s*:?/g,marks=[];let mm;
+  while((mm=re.exec(text)))marks.push({i:+mm[1],n:+mm[2],crc:mm[3].toLowerCase(),start:mm.index,end:re.lastIndex});
+  if(marks.length){
+    const n=marks[0].n,got={},bad=[];
+    marks.forEach((k,j)=>{const piece=pickCode(text.slice(k.end,j+1<marks.length?marks[j+1].start:text.length),k.crc,6,null);
+      if(piece!=null)got[k.i]=piece;else if(!got[k.i])bad.push(k.i);});
+    const missing=[];for(let i=1;i<=n;i++)if(!got[i]&&!bad.includes(i))missing.push(i);
+    const badU=[...new Set(bad)].filter(i=>!got[i]);
+    if(badU.length||missing.length){
+      const msg=[];if(badU.length)msg.push(`${badU.length>1?'Parts':'Part'} ${badU.join(', ')} of ${n} ${badU.length>1?'were':'was'} changed on the way`);
+      if(missing.length)msg.push(`${missing.length>1?'parts':'part'} ${missing.join(', ')} of ${n} ${missing.length>1?'are':'is'} missing`);
+      const s=msg.join(', and ');throw new Error(s[0].toUpperCase()+s.slice(1)+'. Copy just '+(badU.length+missing.length>1?'those parts':'that part')+' again and paste all parts together.');}
+    let body='';for(let i=1;i<=n;i++)body+=got[i];
+    return unpack(body,true);
+  }
+  /* 2. one whole code */
+  const m=/FC1\.\s*(\d+)\s*\.\s*([0-9a-fA-F]{8})\s*\.([\s\S]*)/.exec(text);
+  if(m){const body=cleanB64(m[3]),want=+m[1];
+    if(body.length<want)throw new Error(`The code is cut off: ${(want-body.length).toLocaleString()} of its ${want.toLocaleString()} characters didn't arrive. Use Copy in parts, Share, or Save backup file instead.`);
+    const b=pickCode(m[3],m[2].toLowerCase(),8,want);
+    if(b==null)throw new Error('Some characters in the code were changed on the way. Copy it again, or use Copy in parts or Save backup file instead.');
+    return unpack(b,true);}
+  const w=/WL([12])\.([\s\S]*)/.exec(text);
+  if(w)return unpack(cleanB64(w[2]),w[1]==='2');
+  throw new Error('This isn\'t a Frame Control code. A code starts with FC1, or WL2 for older codes.');
+}
+let partsOpen=false;
 function fillExport(){
   const ta=$('#exportCode');if(!ta)return;
-  if(exportCache){ta.value=exportCache;return;}
-  encode(S).then(c=>{exportCache=c;const el=$('#exportCode');if(el)el.value=c;}).catch(()=>{const el=$('#exportCode');if(el)el.value='Could not create a code in this browser.';});
+  const done=c=>{const el=$('#exportCode');if(el)el.value=c;const l=$('#codeLen');if(l)l.textContent=c.length.toLocaleString()+' characters';const p=$('#parts');if(p)p.innerHTML=partsHtml();};
+  if(exportCache){done(exportCache);return;}
+  encode(S).then(c=>{exportCache=c;done(c);}).catch(()=>{const el=$('#exportCode');if(el)el.value='Could not create a code in this browser.';});
 }
+function partsHtml(){
+  if(!partsOpen)return '';if(!exportCache)return '<p class="hint">Preparing…</p>';
+  const ps=codeParts(exportCache);if(!ps)return '<p class="hint">This browser can only make a single code.</p>';
+  return `<p class="hint">Send each part as its own message. On the other device, paste them all into the box below, in any order, and tap Check code. If one part gets damaged, the app tells you which one to send again.</p>
+   <ul class="parts">${ps.map((p,i)=>`<li><span class="mono">Part ${i+1} of ${ps.length}</span><span class="muted mono">${p.length.toLocaleString()} characters</span><button class="btn small" data-a="copy-part" data-i="${i}">${ICON.copy}Copy part ${i+1}</button></li>`).join('')}</ul>`;
+}
+function copyText(text,okMsg){
+  const fall=()=>{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();toast(ok?okMsg:'Copying is blocked here. Select the code and copy it yourself.');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast(okMsg),fall);else fall();
+}
+
 
 /* ---------- events ---------- */
 const A={
@@ -2730,9 +2814,17 @@ const A={
   'tab-del-yes'(el){const id=el.dataset.id;const t=S.tabs.find(x=>x.id===id);const ids=new Set([id].concat(t?t.subs.map(s=>s.id):[]));
     S.tabs=S.tabs.filter(x=>x.id!==id);S.goals=S.goals.filter(g=>!ids.has(g.tabId));S.diary=S.diary.filter(e=>!ids.has(e.tabId));S.sleep=S.sleep.filter(e=>!ids.has(e.tabId));S.missions=(S.missions||[]).filter(m=>!ids.has(m.tabId));delete S.activeSub[id];pendingTabDel=null;save();render();toast(`Removed ${t?t.name:'tab'}`);},
   theme(el){S.settings.theme=el.dataset.v;applyTheme();save();renderView();},
-  'copy-code'(){const ta=$('#exportCode');const code=exportCache;if(!code){toast('The code is still being prepared');return;}
-    const sel=()=>{ta.focus();ta.select();ta.setSelectionRange(0,code.length);toast('Code selected. Copy it with your device\'s copy command.');};
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>toast(`Copied · ${code.length.toLocaleString()} characters`),sel);}else sel();},
+  'copy-code'(){const code=exportCache;if(!code){toast('The code is still being prepared');return;}copyText(code,`Copied · ${code.length.toLocaleString()} characters`);},
+  'copy-part'(el){const ps=codeParts(exportCache);if(!ps)return;const i=+el.dataset.i;copyText(ps[i],`Part ${i+1} of ${ps.length} copied`);},
+  'parts-toggle'(){partsOpen=!partsOpen;const p=$('#parts');if(p)p.innerHTML=partsHtml();const b=document.querySelector('[data-a="parts-toggle"]');if(b){b.textContent=partsOpen?'Hide parts':'Copy in parts';b.setAttribute('aria-expanded',String(partsOpen));}},
+  'share-code'(){const code=exportCache;if(!code){toast('The code is still being prepared');return;}
+    const name=`frame-control-backup-${today()}.txt`;let file=null;try{file=new File([code],name,{type:'text/plain'});}catch(e){}
+    const data=file&&navigator.canShare&&navigator.canShare({files:[file]})?{files:[file],title:'Frame Control backup'}:{title:'Frame Control backup',text:code};
+    if(!navigator.share){toast('Sharing isn\'t available here. Use Copy code or Save backup file.');return;}
+    navigator.share(data).catch(e=>{if(e&&e.name!=='AbortError')toast('Sharing isn\'t available here. Use Copy code or Save backup file.');});},
+  'save-file'(){const code=exportCache;if(!code){toast('The code is still being prepared');return;}
+    try{const url=URL.createObjectURL(new Blob([code],{type:'text/plain'})),a=document.createElement('a');a.href=url;a.download=`frame-control-backup-${today()}.txt`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+      toast('Backup file saved to Downloads. If nothing appeared, use Share or Copy code.');}catch(e){toast('Saving files isn\'t available here. Use Copy code.');}},
   'check-code'(){const v=($('#importCode')||{}).value||'';importMsg='';pendingImport=null;
     if(!v.trim()){importMsg='Paste a code first.';$('#importPreview').innerHTML=importPreviewHtml();return;}
     decode(v).then(d=>{pendingImport=d;}).catch(e=>{importMsg=e.message;}).then(()=>{const p=$('#importPreview');if(p)p.innerHTML=importPreviewHtml();});},
@@ -2781,6 +2873,7 @@ document.addEventListener('change',e=>{
     if(ex&&ex.id!==sleepEdit){sleepDraft=Object.assign({},ex);sleepEdit=ex.id;sleepComment=!!ex.comment;renderView();toast('You already logged that night. Editing it.');return;}
     if(!ex&&sleepEdit){sleepEdit=null;delete sleepDraft.id;delete sleepDraft.example;renderView();return;}
     renderView();return;}
+  if(t.dataset.loadfile&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{const ta=$('#importCode');if(ta)ta.value=String(r.result||'');A['check-code']();};r.onerror=()=>toast('That file couldn\'t be read.');r.readAsText(t.files[0]);t.value='';return;}
   if(t.dataset.sv){SV()[t.dataset.sv]=t.value;if(t.dataset.sv==='perfGoal')SV().perfRow='';saveUi();renderView();return;}
   if(missionDraft&&t.dataset.mfarea){const a=new Set(missionDraft.areas);t.checked?a.add(t.dataset.mfarea):a.delete(t.dataset.mfarea);missionDraft.areas=[...a];renderMissionForm();return;}
   if(missionDraft&&t.dataset.mfgoal){const a=new Set(missionDraft.goals);t.checked?a.add(t.dataset.mfgoal):a.delete(t.dataset.mfgoal);missionDraft.goals=[...a];return;}
